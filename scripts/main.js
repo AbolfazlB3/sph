@@ -5,11 +5,17 @@ const canvas = document.getElementById("main_canvas");
 
 console.log(Math.floor(Math.random() * 7 + 1));
 
-const n = 10000;
+const n = 2000;
 
-const iterations = 5;
+const iterations = 2;
 
-const physics = new Physics(n, iterations, 1.5);
+const tank = {
+  width: 24,
+  height: 12,
+  depth: 12,
+};
+
+const physics = new Physics(n, iterations, 1.5, tank);
 
 const canvasScale = 1;
 

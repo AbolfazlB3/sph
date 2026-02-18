@@ -22,24 +22,24 @@ const incompressibility = 6;
 const EPS = 1e-8;
 
 class Physics {
-  constructor(n = 30, iters = 1, time = 1) {
+  constructor(n = 30, iters = 1, time = 1, bounds = {}) {
     this.iters = iters;
     this.time = time;
     this.ps = [];
 
-    this.XX = XX;
-    this.YY = YY;
-    this.ZZ = ZZ;
-    this.WW = WW;
-    this.HH = HH;
-    this.DD = DD;
+    this.XX = bounds.x ?? XX;
+    this.YY = bounds.y ?? YY;
+    this.ZZ = bounds.z ?? ZZ;
+    this.WW = bounds.width ?? WW;
+    this.HH = bounds.height ?? HH;
+    this.DD = bounds.depth ?? DD;
     this.BS = BS;
 
     for (let i = 0; i < n; i++) {
       const p = new Particle(
-        Math.random() * WW + XX,
-        (Math.random() * HH) / 2 + YY,
-        Math.random() * DD + ZZ,
+        Math.random() * this.WW + this.XX,
+        (Math.random() * this.HH) / 2 + this.YY,
+        Math.random() * this.DD + this.ZZ,
         i,
         this
       );
@@ -113,6 +113,13 @@ class Physics {
   }
 
   border(p) {
+    const x0 = this.XX;
+    const y0 = this.YY;
+    const z0 = this.ZZ;
+    const x1 = this.XX + this.WW;
+    const y1 = this.YY + this.HH;
+    const z1 = this.ZZ + this.DD;
+
     const f = 0.9;
     const af = 1 - f;
     const d = 0.3 * Math.random();
@@ -120,47 +127,47 @@ class Physics {
     const damp = -0.9;
     const dampo = 0.95;
 
-    if (p.X[0] < XX && p.V[0] < 0) {
+    if (p.X[0] < x0 && p.V[0] < 0) {
       p.V[0] *= damp;
       p.V[1] *= dampo;
       p.V[2] *= dampo;
     }
-    if (p.X[0] < XX) p.X[0] = f * p.X[0] + af * (XX + d);
+    if (p.X[0] < x0) p.X[0] = f * p.X[0] + af * (x0 + d);
 
-    if (p.X[1] < YY && p.V[1] < 0) {
+    if (p.X[1] < y0 && p.V[1] < 0) {
       p.V[1] *= damp;
       p.V[0] *= dampo;
       p.V[2] *= dampo;
     }
-    if (p.X[1] < YY) p.X[1] = f * p.X[1] + af * (YY + d);
+    if (p.X[1] < y0) p.X[1] = f * p.X[1] + af * (y0 + d);
 
-    if (p.X[2] < ZZ && p.V[2] < 0) {
+    if (p.X[2] < z0 && p.V[2] < 0) {
       p.V[2] *= damp;
       p.V[0] *= dampo;
       p.V[1] *= dampo;
     }
-    if (p.X[2] < ZZ) p.X[2] = f * p.X[2] + af * (ZZ + d);
+    if (p.X[2] < z0) p.X[2] = f * p.X[2] + af * (z0 + d);
 
-    if (p.X[0] > XX + WW && p.V[0] > 0) {
+    if (p.X[0] > x1 && p.V[0] > 0) {
       p.V[0] *= damp;
       p.V[1] *= dampo;
       p.V[2] *= dampo;
     }
-    if (p.X[0] > XX + WW) p.X[0] = f * p.X[0] + af * (XX + WW - d);
+    if (p.X[0] > x1) p.X[0] = f * p.X[0] + af * (x1 - d);
 
-    if (p.X[1] > YY + HH && p.V[1] > 0) {
+    if (p.X[1] > y1 && p.V[1] > 0) {
       p.V[1] *= damp;
       p.V[0] *= dampo;
       p.V[2] *= dampo;
     }
-    if (p.X[1] > YY + HH) p.X[1] = f * p.X[1] + af * (YY + HH - d);
+    if (p.X[1] > y1) p.X[1] = f * p.X[1] + af * (y1 - d);
 
-    if (p.X[2] > ZZ + DD && p.V[2] > 0) {
+    if (p.X[2] > z1 && p.V[2] > 0) {
       p.V[2] *= damp;
       p.V[0] *= dampo;
       p.V[1] *= dampo;
     }
-    if (p.X[2] > ZZ + DD) p.X[2] = f * p.X[2] + af * (ZZ + DD - d);
+    if (p.X[2] > z1) p.X[2] = f * p.X[2] + af * (z1 - d);
   }
 
   checkAllCollision(p) {
@@ -203,9 +210,9 @@ class Physics {
 
   initMap() {
     this.mshape = [
-      Math.ceil((1.0 * WW) / BS),
-      Math.ceil((1.0 * HH) / BS),
-      Math.ceil((1.0 * DD) / BS),
+      Math.ceil((1.0 * this.WW) / BS),
+      Math.ceil((1.0 * this.HH) / BS),
+      Math.ceil((1.0 * this.DD) / BS),
     ];
     this.map = new Map();
   }
@@ -286,9 +293,9 @@ class Physics {
   }
 
   getMapLoc(X) {
-    let x = Math.floor((X[0] - XX) / BS);
-    let y = Math.floor((X[1] - YY) / BS);
-    let z = Math.floor((X[2] - ZZ) / BS);
+    let x = Math.floor((X[0] - this.XX) / BS);
+    let y = Math.floor((X[1] - this.YY) / BS);
+    let z = Math.floor((X[2] - this.ZZ) / BS);
     if (x < 0) x = 0;
     if (y < 0) y = 0;
     if (z < 0) z = 0;
