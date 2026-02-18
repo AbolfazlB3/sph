@@ -1,12 +1,11 @@
 import Viewport from "./viewport.js";
-import Particle from "./physics/particle.js";
 import Physics from "./physics/physics.js";
 
 const canvas = document.getElementById("main_canvas");
 
 console.log(Math.floor(Math.random() * 7 + 1));
 
-const n = 1000;
+const n = 10000;
 
 const iterations = 5;
 
@@ -18,7 +17,9 @@ const vp = new Viewport("main_canvas", canvasScale, physics);
 
 console.log(n, iterations);
 
-var mouse = [null, null],
+const mousePlaneZ = physics.ZZ + physics.DD * 0.5;
+
+var mouse = [null, null, null],
   lmouse = mouse,
   moused = false;
 
@@ -39,7 +40,7 @@ function main_loop() {
 window.requestAnimationFrame(() => main_loop());
 
 function mousedown(e) {
-  lmouse = [null, null];
+  lmouse = [null, null, null];
   setMouse(e);
   moused = true;
   console.log("hey");
@@ -56,21 +57,17 @@ function mousemove(e) {
 }
 
 function setMouse(e) {
-  const scale = vp.scl;
-  mouse = [
-    (e.offsetX * canvasScale) / scale,
-    (e.offsetY * canvasScale) / scale,
-  ];
+  mouse = vp.pointerToWorld(e.offsetX, e.offsetY, mousePlaneZ);
 }
 
 function getMouseForce(k = 1) {
-  const [x1, y1] = lmouse;
-  const [x2, y2] = mouse;
+  const [x1, y1, z1] = lmouse;
+  const [x2, y2, z2] = mouse;
   if (!moused || x1 == null || x2 == null)
     return [
-      [0, 0],
-      [0, 0],
+      [null, null, null],
+      [0, 0, 0],
     ];
-  const f = [(x2 - x1) * k, (y2 - y1) * k];
-  return [[x1, y1], f];
+  const f = [(x2 - x1) * k, (y2 - y1) * k, (z2 - z1) * k];
+  return [[x1, y1, z1], f];
 }

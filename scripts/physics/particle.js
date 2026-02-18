@@ -1,11 +1,9 @@
-const MAXSPEED = 20.0;
-
 class Particle {
   id = 0;
   M = 0.01; // Mass
-  X = [0, 0]; // Position
-  V = [0, 0]; // Velocity
-  F = [0, 0]; // Force
+  X = [0, 0, 0]; // Position
+  V = [0, 0, 0]; // Velocity
+  F = [0, 0, 0]; // Force
   d = 0.1; // Density
   r = 0.2; // Radius
   vr = 0.4;
@@ -14,8 +12,8 @@ class Particle {
 
   MassTelorance = 0.1;
 
-  constructor(x = 0, y = 0, id = 0, par = null) {
-    this.X = [x, y];
+  constructor(x = 0, y = 0, z = 0, id = 0, par = null) {
+    this.X = [x, y, z];
     this.id = id;
     this.par = par;
     this.neighbours = [];
@@ -29,14 +27,13 @@ class Particle {
     var dt = ts;
     if (this.par) dt = (ts * this.par.time) / this.par.iters;
     const p = this;
-    const a = [p.F[0] / p.d, p.F[1] / p.d];
-    //console.log(p.id, p.M, p.d);
-    p.V[0] += a[0] * dt;
-    p.V[1] += a[1] * dt;
-    //const v = this.getSpeed();
-    //if (v > MAXSPEED) (p.V[0] *= MAXSPEED / v), (p.V[1] *= MAXSPEED / v);
+    const invD = 1 / Math.max(1e-8, p.d);
+    p.V[0] += p.F[0] * invD * dt;
+    p.V[1] += p.F[1] * invD * dt;
+    p.V[2] += p.F[2] * invD * dt;
     p.X[0] += p.V[0] * dt;
     p.X[1] += p.V[1] * dt;
+    p.X[2] += p.V[2] * dt;
   }
 
   moveBack() {
@@ -45,19 +42,23 @@ class Particle {
     const p = this;
     p.X[0] -= p.V[0] * dt;
     p.X[1] -= p.V[1] * dt;
+    p.X[2] -= p.V[2] * dt;
   }
 
   clearForce() {
-    this.F = [0, 0];
+    this.F = [0, 0, 0];
   }
 
   addForce(f) {
     this.F[0] += f[0];
     this.F[1] += f[1];
+    this.F[2] += f[2];
   }
 
   getSpeed() {
-    return Math.sqrt(this.V[0] * this.V[0] + this.V[1] * this.V[1]);
+    return Math.sqrt(
+      this.V[0] * this.V[0] + this.V[1] * this.V[1] + this.V[2] * this.V[2]
+    );
   }
 }
 
